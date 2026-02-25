@@ -1,0 +1,98 @@
+Kubernetes Core Architecture 
+Kubernetes is essentially a distributed system for running containerized applications.
+Its architecture is split into Control Plane (the “brain”) and Worker Nodes (the “muscle”).
+
+1. Control Plane (Master Components)
+These components make decisions about what should run and how it should run.
+  1. API Server (kube-apiserver)
+  The front door of Kubernetes
+  All commands (kubectl, controllers, dashboards, cloud integrations) talk to the API server
+  It validates and processes requests
+
+  2. Etcd (Key‑Value Distributed Store)
+  A high‑availability database that stores the entire cluster state
+  Examples:
+  What pods exist?
+  What nodes are connected?
+  Desired vs actual cluster state
+
+  3. Scheduler (kube-scheduler)
+  Decides: Which node should run a new Pod?
+  Looks at:
+  node resources
+  taints/tolerations
+  affinity/anti-affinity
+  topology
+
+  4. Controller Manager (kube-controller-manager)
+  Runs controllers to make sure the system reaches its desired state:
+  Node controller
+  Deployment controller
+  ReplicaSet controller
+  Job controller
+  etc.
+
+  5. Cloud Controller Manager
+  Only if running in cloud (AWS, GCP, Azure)
+  Load balancers
+  Node lifecycle
+  Networking routes
+
+
+2. Worker Node Components
+Each worker node runs your application workload.
+  1. Kubelet
+  Brain inside each node
+  Ensures Pods are running correctly
+  Talks with Container Runtime (Docker, containerd, CRI‑O)
+
+  2. Kube‑Proxy
+  Handles cluster networking
+  Forwards traffic to Pods
+  Implements Services (ClusterIP, NodePort, LoadBalancer)
+
+  3. Container Runtime
+  Actually runs containers
+  Examples:
+  containerd (most common)
+  CRI‑O
+  Docker (deprecated but still exists)
+
+3. Kubernetes Objects (Desired State)
+These are the things you create using YAML:
+
+4. How Everything Works Together
+Imagine you run:
+Shellkubectl apply -f deployment.yamlShow more lines
+Flow:
+
+API Server receives the request
+Stores desired state in etcd
+Controller Manager detects new desired state
+Scheduler selects a node
+API Server tells Kubelet on that node
+Kubelet instructs container runtime to start the container
+Kube‑Proxy handles networking
+
+Kubernetes continuously reconciles desired state vs actual state.
+
+Architecture Diagram (Text‑Based)
+                  CONTROL PLANE
+------------------------------------------------------
+|  API Server | Scheduler | Controller Manager | Etcd |
+------------------------------------------------------
+
+                     |
+                     |
+              (communication)
+                     |
+                     v
+
+                  WORKER NODES
+------------------------------------------------------
+| Node 1 | Node 2 | Node 3 |
+------------------------------------------------------
+| Kubelet | Kubelet | Kubelet |
+| Kube-proxy | Kube-proxy | Kube-proxy |
+| Containers/Pods | Pods | Pods |
+------------------------------------------------------
